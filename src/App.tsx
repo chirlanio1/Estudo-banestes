@@ -8,7 +8,7 @@ import { Trilhas, TopicoDetalhe } from './screens/Trilhas';
 import { SimuladoTela } from './screens/Simulado';
 import { Painel } from './screens/Painel';
 import { Mais } from './screens/Mais';
-import { Relampago } from './screens/Relampago';
+import { Caca } from './screens/Caca';
 import { Onboarding } from './screens/Onboarding';
 import { Caderno } from './screens/Caderno';
 import { Importar } from './screens/Importar';
@@ -56,7 +56,7 @@ const ABAS: { r: Rota['r']; rotulo: string; icone: string }[] = [
 const TITULOS: Partial<Record<Rota['r'], string>> = {
   hoje: 'Painel PROVA', trilhas: 'Trilhas do edital', revisar: 'Revisão espaçada', simulado: 'Simulados', painel: 'Painel de metas',
   mais: 'Mais', caderno: 'Caderno de erros', importar: 'Importar questões', provas: 'Provas oficiais', ia: 'Gerar com IA',
-  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', jogo: 'Desafio relâmpago', pratica: 'Questões', topico: 'Tópico'
+  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', jogo: 'Caça à pegadinha', pratica: 'Questões', topico: 'Tópico'
 };
 
 export function App() {
@@ -99,7 +99,7 @@ export function App() {
   let tela: ReactNode;
   switch (rota.r) {
     case 'hoje': tela = <Hoje />; break;
-    case 'jogo': tela = <Relampago />; break;
+    case 'jogo': tela = <Caca />; break;
     case 'pilula': tela = <Pilula topico={rota.topico} tipo={rota.tipo ?? 'pilula'} />; break;
     case 'pratica': tela = <Pratica topicos={rota.topicos} modo={rota.modo ?? 'livre'} titulo={rota.titulo} n={rota.n} />; break;
     case 'revisar': tela = <Revisar />; break;

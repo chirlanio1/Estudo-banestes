@@ -109,8 +109,8 @@ export function Hoje() {
             </li>
           ))}
         </ul>
-        <button className="btn primary big" onClick={() => nav.ir({ r: 'jogo' })}>⚡ Desafio relâmpago (5–10 min)</button>
-        <p className="tiny" style={{ marginBottom: 0 }}>Recorde: {jogo.recorde} XP. Errou? Vira cartão de revisão; o jogo mira seus pontos fracos.</p>
+        <button className="btn primary big" onClick={() => nav.ir({ r: 'jogo' })}>🔎 Caça à pegadinha (5 min)</button>
+        <p className="tiny" style={{ marginBottom: 0 }}>Recorde: {jogo.recorde} XP. Você acha o erro que a FCC planta. O que escapar vira cartão de revisão.</p>
       </div>
 
       <div className="card">

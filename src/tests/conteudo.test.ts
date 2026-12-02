@@ -40,3 +40,21 @@ describe('explicações coerentes após troca de posição', () => {
     }
   });
 });
+
+import { AFIRMACOES, fichas, temErro } from '../data/pegadinhas';
+describe('caça à pegadinha', () => {
+  it('cada afirmação tem no máximo um erro marcado, com a correção e tópico válido', () => {
+    const ids = new Set<string>();
+    for (const a of AFIRMACOES) {
+      expect(ids.has(a.id), a.id).toBe(false);
+      ids.add(a.id);
+      expect(TOPICO_PARA_BLOCO[a.topico], a.id).toBeTruthy();
+      expect((a.texto.match(/\[\[/g) ?? []).length, a.id).toBeLessThanOrEqual(1);
+      if (temErro(a)) {
+        expect(a.certo, a.id).toBeTruthy();
+        expect(fichas(a.texto).some((f) => f.erro), a.id).toBe(true);
+      }
+    }
+    expect(AFIRMACOES.filter((a) => !temErro(a)).length).toBeGreaterThanOrEqual(5);
+  });
+});

@@ -2,29 +2,30 @@ import { db } from '../db';
 import { hojeISO } from './scoring';
 import { contarCartoesHoje } from '../store';
 
-/** Regras do Desafio relâmpago. */
-export const RELAMPAGO = { questoes: 10, segundos: 60, acertoMissao: 7 };
+/** Regras da Caça à pegadinha. */
+export const CACA = { rodada: 8, xpAcerto: 15, acertoMissao: 6 };
 
-/** XP de uma resposta: 10 pelo acerto + até 5 pela rapidez, multiplicado pelo combo. */
-export function xpDaResposta(correta: boolean, ms: number, combo: number): number {
-  if (!correta) return 0;
-  const rapidez = Math.round(5 * Math.max(0, 1 - ms / (RELAMPAGO.segundos * 1000)));
-  return Math.round((10 + rapidez) * multiplicador(combo));
-}
 export function multiplicador(combo: number) {
   return combo >= 5 ? 2 : combo >= 3 ? 1.5 : 1;
+}
+
+/** XP total: soma de eventos (somam certo entre aparelhos na sincronização). */
+export async function xpTotal(): Promise<number> {
+  const evs = await db.eventos.where('tipo').equals('xp').toArray();
+  return evs.reduce((a, e) => a + e.pontos, 0);
 }
 
 async function kvNum(k: string) {
   return ((await db.kv.get(k))?.v as number) ?? 0;
 }
 
-export async function registrarPartida(acertos: number, xp: number) {
+export async function registrarCaca(acertos: number, xp: number, ids: string[]) {
   const hoje = hojeISO();
-  await db.kv.put({ k: 'xp', v: (await kvNum('xp')) + xp });
-  if (xp > (await kvNum('recorde-relampago'))) await db.kv.put({ k: 'recorde-relampago', v: xp });
-  if (acertos > (await kvNum('relampago-' + hoje))) await db.kv.put({ k: 'relampago-' + hoje, v: acertos });
-  await db.kv.put({ k: 'partidas', v: (await kvNum('partidas')) + 1 });
+  if (xp) await db.eventos.add({ ts: Date.now(), tipo: 'xp', pontos: xp, detalhe: 'caca' });
+  if (xp > (await kvNum('recorde-caca'))) await db.kv.put({ k: 'recorde-caca', v: xp });
+  if (acertos > (await kvNum('caca-' + hoje))) await db.kv.put({ k: 'caca-' + hoje, v: acertos });
+  const vistas = ((await db.kv.get('caca-vistas'))?.v as string[]) ?? [];
+  await db.kv.put({ k: 'caca-vistas', v: [...new Set([...vistas, ...ids])].slice(-200) });
 }
 
 export interface MissaoCurta { id: string; titulo: string; feita: boolean; xp: number }
@@ -37,11 +38,11 @@ export async function missoesCurtas(): Promise<{ missoes: MissaoCurta[]; xp: num
     db.sessoes.filter((s) => s.concluida && s.inicio >= ini).count(),
     db.revisoes.where('ts').aboveOrEqual(ini).count(),
     contarCartoesHoje(),
-    kvNum('relampago-' + hoje)
+    kvNum('caca-' + hoje)
   ]);
   const missoes: MissaoCurta[] = [
     { id: 'comecar', titulo: 'Começar: qualquer sessão, nem que seja de 5 min', feita: sessoesHoje > 0, xp: 20 },
-    { id: 'relampago', titulo: `Desafio relâmpago com ${RELAMPAGO.acertoMissao}+ acertos`, feita: melhor >= RELAMPAGO.acertoMissao, xp: 20 },
+    { id: 'caca', titulo: `Caça à pegadinha com ${CACA.acertoMissao}+ acertos`, feita: melhor >= CACA.acertoMissao, xp: 20 },
     { id: 'cartoes', titulo: 'Revisar 10 cartões (ou zerar os de hoje)', feita: revHoje >= 10 || (revHoje > 0 && cartoes.vencidos === 0), xp: 20 }
   ];
   const k = 'missoes-' + hoje;
@@ -49,7 +50,7 @@ export async function missoesCurtas(): Promise<{ missoes: MissaoCurta[]; xp: num
   const novas = missoes.filter((m) => m.feita && !pagas.includes(m.id));
   if (novas.length) {
     await db.kv.put({ k, v: [...pagas, ...novas.map((m) => m.id)] });
-    await db.kv.put({ k: 'xp', v: (await kvNum('xp')) + novas.reduce((a, m) => a + m.xp, 0) });
+    for (const m of novas) await db.eventos.add({ ts: Date.now(), tipo: 'xp', pontos: m.xp, detalhe: 'missao-' + m.id });
   }
-  return { missoes, xp: await kvNum('xp'), recorde: await kvNum('recorde-relampago') };
+  return { missoes, xp: await xpTotal(), recorde: await kvNum('recorde-caca') };
 }

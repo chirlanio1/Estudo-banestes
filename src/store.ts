@@ -236,7 +236,8 @@ export async function concluirSessao(id: string, pontosTipo?: keyof typeof PONTO
 
 export async function pontosTotais(): Promise<number> {
   const evs = await db.eventos.toArray();
-  return evs.reduce((a, e) => a + e.pontos, 0);
+  // XP dos jogos fica à parte: o nível vem de constância, nunca de nota
+  return evs.filter((e) => e.tipo !== 'xp').reduce((a, e) => a + e.pontos, 0);
 }
 
 /** Dias cumpridos: sessão concluída (inclui a missão mínima e o "hoje estou esgotado"). */
