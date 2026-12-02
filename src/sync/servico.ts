@@ -106,7 +106,7 @@ export async function sincronizarAgora(): Promise<void> {
 export async function entrar(email: string, senha: string, criar: boolean): Promise<string | null> {
   const sb = await supabase();
   if (!sb) return 'Configure primeiro o endereço e a chave do Supabase.';
-  const r = criar ? await sb.auth.signUp({ email, password: senha }) : await sb.auth.signInWithPassword({ email, password: senha });
+  const r = criar ? await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email, password: senha });
   if (r.error) return traduzir(r.error.message);
   if (!r.data.session) return 'Conta criada. Abra o e-mail de confirmação do Supabase, clique no link e depois toque em "Entrar".';
   await iniciarSync();
