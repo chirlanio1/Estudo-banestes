@@ -5,6 +5,7 @@ import { BLOCOS, NOME_TOPICO, TOPICO_PARA_BLOCO } from '../data/edital';
 import { normalizarQuestao } from './Importar';
 import { useAsync } from '../lib/hooks';
 import type { Questao } from '../types';
+import { geminiDisponivel, jsonDe, perguntarGemini } from '../lib/gemini';
 
 const MODELO = 'claude-opus-5-5';
 const TOPICOS = BLOCOS.flatMap((b) => b.subtopicos.map((s) => s.id));
@@ -57,6 +58,7 @@ ${blocos}`;
 
 export function IAGerar() {
   const [cfg, reload] = useAsync(() => getConfig());
+  const [gemini] = useAsync(() => geminiDisponivel().catch(() => false));
   const [chave, setChave] = useState('');
   const [n, setN] = useState(5);
   const [topicoManual, setTopicoManual] = useState('');
@@ -71,7 +73,7 @@ export function IAGerar() {
   }
 
   async function gerar() {
-    if (!cfg?.apiKey) return;
+    if (!gemini && !cfg?.apiKey) return;
     setEstado('gerando');
     setMsg('');
     try {
@@ -96,8 +98,14 @@ export function IAGerar() {
         setEstado('erro');
         return setMsg('Ainda não há erros registrados. Escolha um tópico na lista ou resolva algumas questões antes.');
       }
+      let dados: { questoes: any[] };
+      if (gemini) {
+        const formato = `\n\nResponda APENAS com JSON válido, sem texto fora dele, no formato:
+{"questoes":[{"topico":"<um destes ids: ${[...new Set(alvos.map((a) => a.topico))].join(', ')}>","dif":1|2|3,"enunciado":"...","codigo":"" ,"alternativas":["...","...","...","...","..."],"correta":0-4,"explicacao":"...","fonte":"..."}]}`;
+        dados = jsonDe(await perguntarGemini(prompt(alvos, n) + formato, true));
+      } else {
       const { default: Anthropic } = await import('@anthropic-ai/sdk');
-      const client = new Anthropic({ apiKey: cfg.apiKey, dangerouslyAllowBrowser: true });
+      const client = new Anthropic({ apiKey: cfg!.apiKey, dangerouslyAllowBrowser: true });
       const resp = await client.beta.messages.create({
         model: MODELO,
         max_tokens: 16000,
@@ -109,7 +117,8 @@ export function IAGerar() {
       if (resp.stop_reason === 'refusal') throw new Error('O modelo recusou o pedido. Tente outro tópico.');
       if (resp.stop_reason === 'max_tokens') throw new Error('A resposta ficou longa demais. Peça menos questões.');
       const txt = resp.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
-      const dados = JSON.parse(txt) as { questoes: any[] };
+      dados = JSON.parse(txt) as { questoes: any[] };
+      }
       const qs = dados.questoes
         .map((x, i) => normalizarQuestao({ ...x, origem: 'ia', id: `ia-${Date.now().toString(36)}-${i}`, codigo: x.codigo || undefined }, i))
         .filter((q): q is Questao => !!q && !!TOPICO_PARA_BLOCO[q.topico])
@@ -121,6 +130,7 @@ export function IAGerar() {
     } catch (e) {
       setEstado('erro');
       const err = e as any;
+      if (gemini) return setMsg('Falhou: ' + (err?.message ?? String(err)));
       const { default: Anthropic } = await import('@anthropic-ai/sdk');
       if (err instanceof Anthropic.AuthenticationError) setMsg('Chave de API inválida. Confira em console.anthropic.com.');
       else if (err instanceof Anthropic.RateLimitError) setMsg('Limite de uso atingido. Tente de novo em alguns minutos.');
@@ -136,11 +146,12 @@ export function IAGerar() {
       <div className="card">
         <h2>Questões novas a partir dos seus erros</h2>
         <p className="small">Opcional e só com internet. O app manda para a IA as questões que você errou e recebe questões inéditas sobre os mesmos conceitos, no estilo FCC. O resto do app funciona 100% offline sem isso.</p>
-        <p className="tiny">Custo: cada geração de 5 questões costuma ficar em centavos de dólar, cobrados na sua conta da Anthropic. Modelo: {MODELO}.</p>
+        <p className="tiny">{gemini ? 'Usando o Gemini pela sua nuvem (a chave fica guardada no Supabase, nunca no app). Na camada gratuita do Google, o custo é zero dentro dos limites diários.' : `Custo: cada geração de 5 questões costuma ficar em centavos de dólar, cobrados na sua conta da Anthropic. Modelo: ${MODELO}.`}</p>
       </div>
-      {!cfg.apiKey ? (
+      {!gemini && !cfg.apiKey ? (
         <div className="card">
-          <h2>1. Cole a sua chave de API</h2>
+          <p className="small"><b>Caminho recomendado:</b> entre na sua conta em Mais &gt; Configurações &gt; Sincronização. Com a função do Gemini criada no Supabase, esta tela passa a funcionar sozinha.</p>
+          <h2>Ou cole uma chave da Anthropic</h2>
           <ol className="small">
             <li>Crie uma conta em <a href="https://console.anthropic.com" target="_blank" rel="noreferrer">console.anthropic.com</a> e adicione um pequeno crédito.</li>
             <li>Em “API Keys”, crie uma chave e cole aqui.</li>
@@ -161,7 +172,7 @@ export function IAGerar() {
           <select value={n} onChange={(e) => setN(Number(e.target.value))}>{[3, 5, 8, 10].map((x) => <option key={x} value={x}>{x} questões</option>)}</select>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn primary" disabled={!online || estado === 'gerando'} onClick={gerar}>{estado === 'gerando' ? 'Gerando… (até 1 minuto)' : 'Gerar questões'}</button>
-            <button className="btn ghost danger" onClick={async () => { await saveConfig({ apiKey: undefined }); reload(); }}>Remover chave</button>
+            {!gemini && <button className="btn ghost danger" onClick={async () => { await saveConfig({ apiKey: undefined }); reload(); }}>Remover chave</button>}
           </div>
           {!online && <p className="small" style={{ color: 'var(--warn)' }}>Você está offline. Conecte-se para gerar.</p>}
           {msg && <p className="small" style={{ color: estado === 'erro' ? 'var(--bad)' : 'var(--ok)' }}>{msg}</p>}

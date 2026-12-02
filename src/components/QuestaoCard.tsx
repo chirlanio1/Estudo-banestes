@@ -1,3 +1,4 @@
+import { ExplicarIA } from './ExplicarIA';
 import { useEffect, useRef, useState } from 'react';
 import type { CausaErro, Questao } from '../types';
 import { CAUSAS, classificarErro, registrarResposta, type Remedio } from '../store';
@@ -117,6 +118,7 @@ export function QuestaoCard({ q, sessao, pos, inicioSessao, modo, onProxima, rot
             <SeloVerificacao q={q} />
             {q.fonte && <span className="tiny">Fonte: {q.fonte}</span>}
           </div>
+          {errou && <ExplicarIA q={q} escolha={sel} />}
 
           {errou && !resp.correta && !remedio && (
             <div>
