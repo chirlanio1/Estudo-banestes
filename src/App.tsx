@@ -19,7 +19,7 @@ import { Icon } from './components/Icon';
 
 export type Rota =
   | { r: 'hoje' }
-  | { r: 'pilula'; topico?: string; tipo?: 'pilula' | 'minima' | 'esgotado' }
+  | { r: 'pilula'; topico?: string; tipo?: 'pilula' | 'minima' | 'esgotado' | 'rapida' }
   | { r: 'pratica'; topicos?: string[]; modo?: 'livre' | 'erros' | 'bloco'; titulo?: string; n?: number }
   | { r: 'revisar' }
   | { r: 'trilhas' }

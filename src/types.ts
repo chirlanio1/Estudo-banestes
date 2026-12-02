@@ -119,7 +119,7 @@ export interface Sessao {
   id: string;
   inicio: number;
   fim?: number;
-  tipo: 'pilula' | 'minima' | 'esgotado' | 'pratica' | 'revisao' | 'simulado' | 'erros';
+  tipo: 'pilula' | 'minima' | 'esgotado' | 'rapida' | 'pratica' | 'revisao' | 'simulado' | 'erros';
   topico?: string;
   concluida: boolean;
   minutos?: number;

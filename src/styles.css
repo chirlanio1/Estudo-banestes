@@ -217,3 +217,7 @@ table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nu
 .ritmos button b { font-size: 16px; }
 .ritmos button span { font-size: 12px; opacity: .8; }
 @media (max-width: 480px) { .ritmos { grid-template-columns: 1fr; } }
+.tempos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tempos .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; min-height: 64px; }
+.tempos .btn b { font-size: 19px; }
+.tempos .btn span { font-size: 12px; font-weight: 500; opacity: .85; }

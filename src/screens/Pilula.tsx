@@ -30,7 +30,7 @@ const ROTULO: Record<Etapa, string> = {
   questoes: 'Questões (8 min)', cartoes: 'Cartões vencidos', audio: 'Áudio-resumo', captura: 'Captura (2 min)', fim: 'Concluído'
 };
 
-export function Pilula({ topico, tipo }: { topico?: string; tipo: 'pilula' | 'minima' | 'esgotado' }) {
+export function Pilula({ topico, tipo }: { topico?: string; tipo: 'pilula' | 'minima' | 'esgotado' | 'rapida' }) {
   const nav = useNav();
   const [plano, setPlano] = useState<Plano | null>(null);
   const [sessao, setSessao] = useState<Sessao | null>(null);
@@ -73,6 +73,11 @@ export function Pilula({ topico, tipo }: { topico?: string; tipo: 'pilula' | 'mi
           questoes = embaralhar([...questoes, ...escolherQuestoes(ctx.banco, outros, 2, { ...sel, excluir: new Set([...excl, ...questoes.map((q) => q.id)]) })]);
         }
         etapas = [...(pre.length ? (['pre'] as Etapa[]) : []), 'teoria', 'recordacao', 'questoes', 'captura', 'fim'];
+      } else if (tipo === 'rapida') {
+        // 5 minutos: 3 questões dos tópicos mais urgentes, sem teoria. Começar tem que ser fácil.
+        const tops = [t, ...sortearTopicos(ctx.prios.filter((p) => p.topico !== t), 2)];
+        questoes = escolherQuestoes(ctx.banco, tops, 3, sel);
+        etapas = ['questoes', 'fim'];
       } else if (tipo === 'minima') {
         const tops = [t, ...sortearTopicos(ctx.prios.filter((p) => p.topico !== t), 2)];
         questoes = escolherQuestoes(ctx.banco, tops, rt.minima, sel);
@@ -101,7 +106,7 @@ export function Pilula({ topico, tipo }: { topico?: string; tipo: 'pilula' | 'mi
     setEtapa(prox);
   }
   async function finalizar() {
-    await concluirSessao(sessao!.id, tipo === 'pilula' ? 'pilula' : tipo === 'minima' ? 'minima' : 'esgotado');
+    await concluirSessao(sessao!.id, tipo === 'pilula' ? 'pilula' : tipo === 'minima' || tipo === 'rapida' ? 'minima' : 'esgotado');
   }
 
   const lista = etapa === 'pre' ? plano.pre : plano.questoes;

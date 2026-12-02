@@ -45,15 +45,27 @@ export function Hoje() {
           <span>{faltam > 0 ? `${faltam} dias para a prova` : faltam === 0 ? 'Hoje é a prova' : 'Prova realizada'}</span>
         </div>
         <h2 style={{ fontSize: 22, margin: '8px 0 4px' }}>
-          {feitoHoje ? 'Missão de hoje cumprida' : m.tipo === 'simulado' ? 'Hoje é dia de simulado' : m.tipo === 'esgotado' ? 'Missão leve: 10 minutos' : m.tipo === 'minima' ? 'Missão mínima: 15 minutos' : `Pílula de ${rt.minutos} min: ${m.nomeTopico ?? ''}`}
+          {feitoHoje ? 'Missão de hoje cumprida' : m.tipo === 'simulado' ? 'Hoje é dia de simulado' : m.tipo === 'esgotado' ? 'Missão leve: 10 minutos' : `Foco de hoje: ${m.nomeTopico ?? ''}`}
         </h2>
         <p className="muted small" style={{ margin: '0 0 12px' }}>{m.motivo.join(' · ')}</p>
         {m.tipo === 'simulado' ? (
           <button className="btn primary big" onClick={() => nav.ir({ r: 'simulado' })}>Ir para o simulado</button>
         ) : (
-          <button className="btn primary big" onClick={() => nav.ir({ r: 'pilula', topico: m.topico, tipo: m.tipo === 'simulado' ? 'pilula' : m.tipo })}>
-            {feitoHoje ? 'Fazer mais uma pílula' : 'Começar'}
-          </button>
+          <div>
+            <p className="small" style={{ margin: '0 0 8px', fontWeight: 600 }}>{feitoHoje ? 'Sobrou tempo? Quanto?' : 'Quanto tempo você tem agora?'}</p>
+            <div className="tempos">
+              <button className="btn primary big" onClick={() => nav.ir({ r: 'pilula', topico: m.topico, tipo: 'rapida' })}>
+                <b>5 min</b><span>3 questões</span>
+              </button>
+              <button className="btn primary big" onClick={() => nav.ir({ r: 'pilula', topico: m.topico, tipo: 'minima' })}>
+                <b>15 min</b><span>cartões + {rt.minima} questões</span>
+              </button>
+              <button className="btn primary big" onClick={() => nav.ir({ r: 'pilula', topico: m.topico, tipo: m.tipo === 'esgotado' ? 'esgotado' : 'pilula' })}>
+                <b>{m.tipo === 'esgotado' ? '10 min' : rt.minutos + ' min'}</b><span>{m.tipo === 'esgotado' ? 'áudio + cartões' : 'pílula completa'}</span>
+              </button>
+            </div>
+            <p className="tiny" style={{ margin: '8px 0 0', opacity: 0.85 }}>Qualquer opção conta como dia cumprido. Começar vale mais que o tamanho.</p>
+          </div>
         )}
         {(m.cartoes.vencidos + m.cartoes.novos > 0) && (
           <button className="btn big" style={{ marginTop: 8, background: 'transparent', color: 'inherit', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => nav.ir({ r: 'revisar' })}>
