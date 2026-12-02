@@ -9,6 +9,7 @@ import { SimuladoTela } from './screens/Simulado';
 import { Painel } from './screens/Painel';
 import { Mais } from './screens/Mais';
 import { Caca } from './screens/Caca';
+import { Mapa, Chefao } from './screens/Mapa';
 import { Onboarding } from './screens/Onboarding';
 import { Caderno } from './screens/Caderno';
 import { Importar } from './screens/Importar';
@@ -21,6 +22,8 @@ import { Icon } from './components/Icon';
 export type Rota =
   | { r: 'hoje' }
   | { r: 'jogo' }
+  | { r: 'mapa' }
+  | { r: 'chefao'; bloco: string }
   | { r: 'pilula'; topico?: string; tipo?: 'pilula' | 'minima' | 'esgotado' | 'rapida' }
   | { r: 'pratica'; topicos?: string[]; modo?: 'livre' | 'erros' | 'bloco'; titulo?: string; n?: number }
   | { r: 'revisar' }
@@ -56,7 +59,7 @@ const ABAS: { r: Rota['r']; rotulo: string; icone: string }[] = [
 const TITULOS: Partial<Record<Rota['r'], string>> = {
   hoje: 'Painel PROVA', trilhas: 'Trilhas do edital', revisar: 'Revisão espaçada', simulado: 'Simulados', painel: 'Painel de metas',
   mais: 'Mais', caderno: 'Caderno de erros', importar: 'Importar questões', provas: 'Provas oficiais', ia: 'Gerar com IA',
-  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', jogo: 'Caça à pegadinha', pratica: 'Questões', topico: 'Tópico'
+  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', jogo: 'Caça à pegadinha', mapa: 'Mapa do edital', chefao: 'Chefão', pratica: 'Questões', topico: 'Tópico'
 };
 
 export function App() {
@@ -93,13 +96,15 @@ export function App() {
   if (pronto === null) return null;
   if (!pronto) return <NavCtx.Provider value={nav}><Onboarding onFim={() => setPronto(true)} /></NavCtx.Provider>;
 
-  const imersiva = rota.r === 'pilula' || rota.r === 'pratica' || rota.r === 'jogo';
+  const imersiva = rota.r === 'pilula' || rota.r === 'pratica' || rota.r === 'jogo' || rota.r === 'chefao';
   const abaAtiva = ABAS.find((a) => a.r === rota.r)?.r ?? (rota.r === 'topico' ? 'trilhas' : ['caderno', 'importar', 'provas', 'ia', 'config', 'sobre'].includes(rota.r) ? 'mais' : undefined);
 
   let tela: ReactNode;
   switch (rota.r) {
     case 'hoje': tela = <Hoje />; break;
     case 'jogo': tela = <Caca />; break;
+    case 'mapa': tela = <Mapa />; break;
+    case 'chefao': tela = <Chefao key={rota.bloco} bloco={rota.bloco} />; break;
     case 'pilula': tela = <Pilula topico={rota.topico} tipo={rota.tipo ?? 'pilula'} />; break;
     case 'pratica': tela = <Pratica topicos={rota.topicos} modo={rota.modo ?? 'livre'} titulo={rota.titulo} n={rota.n} />; break;
     case 'revisar': tela = <Revisar />; break;

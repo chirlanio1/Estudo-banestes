@@ -4,4 +4,4 @@
  * Enquanto estiverem vazias, o app aceita colar os valores em Configurações (ficam só no aparelho).
  */
 export const SUPABASE_URL = '';
-export const SUPABASE_CHAVE = '';
+export const SUPABASE_CHAVE = 'sb_publishable_NINGzGD5QvNfngqKKkiq7A_2tkUREiD';

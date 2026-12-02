@@ -110,6 +110,7 @@ export function Hoje() {
           ))}
         </ul>
         <button className="btn primary big" onClick={() => nav.ir({ r: 'jogo' })}>🔎 Caça à pegadinha (5 min)</button>
+        <button className="btn big" style={{ marginTop: 8 }} onClick={() => nav.ir({ r: 'mapa' })}>🗺️ Mapa do edital e chefões</button>
         <p className="tiny" style={{ marginBottom: 0 }}>Recorde: {jogo.recorde} XP. Você acha o erro que a FCC planta. O que escapar vira cartão de revisão.</p>
       </div>
 

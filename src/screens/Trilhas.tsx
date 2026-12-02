@@ -23,6 +23,7 @@ export function Trilhas() {
 
   return (
     <div>
+      <button className="btn big" style={{ width: '100%', marginBottom: 12 }} onClick={() => nav.ir({ r: 'mapa' })}>🗺️ Ver o mapa do edital e enfrentar chefões</button>
       <div className="card">
         <h2>Prioridades desta semana</h2>
         <p className="tiny" style={{ marginTop: 0 }}>Calculadas pelo modelo: peso na prova × o quanto falta dominar × foco da semana × tempo sem prática.</p>

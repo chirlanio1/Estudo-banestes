@@ -54,3 +54,23 @@ export async function missoesCurtas(): Promise<{ missoes: MissaoCurta[]; xp: num
   }
   return { missoes, xp: await xpTotal(), recorde: await kvNum('recorde-caca') };
 }
+
+/** Regras do Mapa do edital e dos chefões. */
+export const CHEFAO = { questoes: 5, vidas: 3, xpVitoria: 50, liberaCom: 0.5, conquistaDominio: 0.7, conquistaN: 5 };
+
+export type Territorio = 'novo' | 'explorando' | 'conquistado';
+
+export function estadoTerritorio(n: number, dominio: number): Territorio {
+  if (n >= CHEFAO.conquistaN && dominio >= CHEFAO.conquistaDominio) return 'conquistado';
+  return n > 0 ? 'explorando' : 'novo';
+}
+
+/** Vitória: troféu da disciplina (data da 1ª vitória) e XP. Revanche vencida rende metade. */
+export async function registrarChefao(bloco: string, venceu: boolean) {
+  if (!venceu) return;
+  const chefoes = ((await db.kv.get('chefoes'))?.v as Record<string, string>) ?? {};
+  const revanche = !!chefoes[bloco];
+  if (!revanche) await db.kv.put({ k: 'chefoes', v: { ...chefoes, [bloco]: hojeISO() } });
+  const xp = revanche ? CHEFAO.xpVitoria / 2 : CHEFAO.xpVitoria;
+  await db.eventos.add({ ts: Date.now(), tipo: 'xp', pontos: xp, detalhe: 'chefao-' + bloco });
+}
