@@ -1,6 +1,7 @@
 import { useNav } from '../App';
 import { db, getConfig } from '../db';
 import { ritmoDe } from '../lib/ritmo';
+import { missoesCurtas } from '../engine/jogo';
 import { quandoTexto, useStatusSync } from '../components/SyncCard';
 import { missaoDoDia } from '../engine/missions';
 import { nivelDe, semanaAtual, sequencia } from '../engine/gamification';
@@ -13,11 +14,11 @@ export function Hoje() {
   const nav = useNav();
   const sync = useStatusSync();
   const [dados, reload] = useAsync(async () => {
-    const [m, pts, dias, hojeLog, cfg] = await Promise.all([missaoDoDia(), pontosTotais(), diasCumpridos(), db.dias.get(hojeISO()), getConfig()]);
-    return { m, pts, dias, hojeLog, cfg };
+    const [m, pts, dias, hojeLog, cfg, jogo] = await Promise.all([missaoDoDia(), pontosTotais(), diasCumpridos(), db.dias.get(hojeISO()), getConfig(), missoesCurtas()]);
+    return { m, pts, dias, hojeLog, cfg, jogo };
   });
   if (!dados) return <p className="muted">Carregando…</p>;
-  const { m, pts, dias, hojeLog, cfg } = dados;
+  const { m, pts, dias, hojeLog, cfg, jogo } = dados;
   const rt = ritmoDe(cfg);
   const nivel = nivelDe(pts);
   const seq = sequencia(dias);
@@ -94,6 +95,23 @@ export function Hoje() {
           ) : null}
         </div>
       ))}
+
+      <div className="card">
+        <div className="spread">
+          <h2>Missões curtas de hoje</h2>
+          <span className="pill info">{jogo.xp} XP</span>
+        </div>
+        <ul className="missoes">
+          {jogo.missoes.map((x) => (
+            <li key={x.id} className={x.feita ? 'feita' : ''}>
+              <span className="ck">{x.feita ? '✓' : ''}</span>
+              <span>{x.titulo} <b className="tiny">+{x.xp} XP</b></span>
+            </li>
+          ))}
+        </ul>
+        <button className="btn primary big" onClick={() => nav.ir({ r: 'jogo' })}>⚡ Desafio relâmpago (5–10 min)</button>
+        <p className="tiny" style={{ marginBottom: 0 }}>Recorde: {jogo.recorde} XP. Errou? Vira cartão de revisão; o jogo mira seus pontos fracos.</p>
+      </div>
 
       <div className="card">
         <div className="spread">

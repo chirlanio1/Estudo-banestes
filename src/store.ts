@@ -160,7 +160,7 @@ async function adiantarTopico(topico: string) {
   }
 }
 
-async function criarCartaoDeErro(q: Questao) {
+export async function criarCartaoDeErro(q: Questao) {
   const existe = await db.cards.where('qid').equals(q.id).count();
   if (existe) return;
   const enun = q.enunciado.length > 260 ? q.enunciado.slice(0, 257) + '…' : q.enunciado;

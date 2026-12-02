@@ -59,7 +59,7 @@ export interface Attempt {
   sessao: string;
   pos: number; // posição na sessão (1..n)
   minutoSessao: number; // minutos desde o início da sessão
-  modo: 'pre' | 'pilula' | 'pratica' | 'simulado' | 'erros';
+  modo: 'pre' | 'pilula' | 'pratica' | 'simulado' | 'erros' | 'jogo';
   origem: Origem;
   causa?: CausaErro;
 }
@@ -119,7 +119,7 @@ export interface Sessao {
   id: string;
   inicio: number;
   fim?: number;
-  tipo: 'pilula' | 'minima' | 'esgotado' | 'rapida' | 'pratica' | 'revisao' | 'simulado' | 'erros';
+  tipo: 'pilula' | 'minima' | 'esgotado' | 'rapida' | 'jogo' | 'pratica' | 'revisao' | 'simulado' | 'erros';
   topico?: string;
   concluida: boolean;
   minutos?: number;

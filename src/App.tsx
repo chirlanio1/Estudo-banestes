@@ -8,6 +8,7 @@ import { Trilhas, TopicoDetalhe } from './screens/Trilhas';
 import { SimuladoTela } from './screens/Simulado';
 import { Painel } from './screens/Painel';
 import { Mais } from './screens/Mais';
+import { Relampago } from './screens/Relampago';
 import { Onboarding } from './screens/Onboarding';
 import { Caderno } from './screens/Caderno';
 import { Importar } from './screens/Importar';
@@ -19,6 +20,7 @@ import { Icon } from './components/Icon';
 
 export type Rota =
   | { r: 'hoje' }
+  | { r: 'jogo' }
   | { r: 'pilula'; topico?: string; tipo?: 'pilula' | 'minima' | 'esgotado' | 'rapida' }
   | { r: 'pratica'; topicos?: string[]; modo?: 'livre' | 'erros' | 'bloco'; titulo?: string; n?: number }
   | { r: 'revisar' }
@@ -54,7 +56,7 @@ const ABAS: { r: Rota['r']; rotulo: string; icone: string }[] = [
 const TITULOS: Partial<Record<Rota['r'], string>> = {
   hoje: 'Painel PROVA', trilhas: 'Trilhas do edital', revisar: 'Revisão espaçada', simulado: 'Simulados', painel: 'Painel de metas',
   mais: 'Mais', caderno: 'Caderno de erros', importar: 'Importar questões', provas: 'Provas oficiais', ia: 'Gerar com IA',
-  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', pratica: 'Questões', topico: 'Tópico'
+  config: 'Configurações e backup', sobre: 'Como o app funciona', pilula: 'Missão', jogo: 'Desafio relâmpago', pratica: 'Questões', topico: 'Tópico'
 };
 
 export function App() {
@@ -91,12 +93,13 @@ export function App() {
   if (pronto === null) return null;
   if (!pronto) return <NavCtx.Provider value={nav}><Onboarding onFim={() => setPronto(true)} /></NavCtx.Provider>;
 
-  const imersiva = rota.r === 'pilula' || rota.r === 'pratica';
+  const imersiva = rota.r === 'pilula' || rota.r === 'pratica' || rota.r === 'jogo';
   const abaAtiva = ABAS.find((a) => a.r === rota.r)?.r ?? (rota.r === 'topico' ? 'trilhas' : ['caderno', 'importar', 'provas', 'ia', 'config', 'sobre'].includes(rota.r) ? 'mais' : undefined);
 
   let tela: ReactNode;
   switch (rota.r) {
     case 'hoje': tela = <Hoje />; break;
+    case 'jogo': tela = <Relampago />; break;
     case 'pilula': tela = <Pilula topico={rota.topico} tipo={rota.tipo ?? 'pilula'} />; break;
     case 'pratica': tela = <Pratica topicos={rota.topicos} modo={rota.modo ?? 'livre'} titulo={rota.titulo} n={rota.n} />; break;
     case 'revisar': tela = <Revisar />; break;
